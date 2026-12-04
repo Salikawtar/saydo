@@ -28,8 +28,7 @@ surfaces every mismatch -- the "Say vs Do" gaps.
    suggested fix.
 4. **Report** -- a unified view shows five traffic-light tiles, a "Say vs Do"
    gaps panel (with checkboxes to mark items Fixed or N/A), all code findings
-   with plain-language explanations and framework references, and a Markdown
-   download button.
+   with plain-language explanations and framework references, and download buttons for a Markdown or PDF report. A "How it works" page explains the three checks, the six rules and the colour rules.
 
 ## How IBM Bob was used
 
@@ -75,10 +74,10 @@ The `.env.example` file shows the two keys you need:
 
 ```
 OPENROUTER_API_KEY=your-key-here
-MODEL_NAME=anthropic/claude-3.5-haiku
+MODEL_NAME=anthropic/claude-sonnet-5.5
 ```
 
-Get a free API key at <https://openrouter.ai>.
+Create an API key at <https://openrouter.ai> (a small paid credit is needed for Claude models).
 
 ## How to run the demo
 
@@ -96,7 +95,7 @@ python -m pytest tests/
 ```
 
 No API key is needed. The tests only exercise the pure-Python code-check rules.
-All 12 tests should pass in a few seconds.
+All 31 tests should pass in a few seconds.
 
 ## Known limitations
 
