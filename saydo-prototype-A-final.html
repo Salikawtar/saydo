@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SayDo prototype A: Sidebar and report tabs</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#0F172A;background:#F8FAFC}
+a{color:#0F766E}a:hover{color:#115E59}
+button{font-family:inherit;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}
+input,textarea,select{font-family:inherit;font-size:14px;padding:9px 10px;border:1px solid #CBD5E1;border-radius:8px;background:#fff;color:#0F172A;width:100%}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:500}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+.wordmark{font-family:'Space Grotesk',sans-serif;font-weight:700;letter-spacing:-.5px}
+.btn{min-height:44px;padding:0 18px;border-radius:10px;font-size:14px;font-weight:600;border:0;background:#0F766E;color:#fff}
+.btn:hover{background:#115E59}
+.btn.dark{background:#0F172A}.btn.dark:hover{background:#1E293B}
+.btn.ghost{background:#fff;color:#0F172A;border:1px solid #CBD5E1;font-weight:500}
+.btn.ghost:hover{background:#F1F5F9}
+.pills{display:inline-flex;gap:6px;flex-wrap:wrap}
+.pill{min-height:32px;padding:0 12px;border-radius:99px;border:1px solid #CBD5E1;background:#fff;font-size:13px;color:#0F172A}
+.pill.on{background:#0F172A;color:#fff;border-color:#0F172A}
+.card{background:#fff;border:1px solid #E2E8F0;border-radius:14px}
+.code{background:#0F172A;color:#E2E8F0;border-radius:10px;padding:12px 14px;font-family:'JetBrains Mono',monospace;font-size:13px;overflow-x:auto;white-space:pre}
+.eyebrow{font-size:12px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#475569}
+.muted{color:#475569}
+.hidden{display:none!important}
+.tab{min-height:44px;padding:0 16px;border:0;border-bottom:2px solid transparent;background:none;font-size:14px;color:#475569}
+.tab.on{border-bottom-color:#0F766E;color:#0F172A;font-weight:600}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#0F172A;color:#fff;padding:12px 18px;border-radius:10px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;max-width:90vw}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.chev{transition:transform .2s;display:inline-block}
+.open .chev{transform:rotate(90deg)}
+@media print{aside,header,.noprint{display:none!important}body{background:#fff}}
+
+body{background:#fff}
+.wrap{max-width:1040px;margin:0 auto;padding:0 40px}
+h2.sec{font-family:'Space Grotesk',sans-serif;font-size:28px;letter-spacing:-.5px;margin:0 0 6px}
+.lead{font-size:16px;line-height:1.6;color:#475569;margin:0 0 22px;max-width:720px}
+details.acc{border:1px solid #E2E8F0;border-radius:12px;background:#fff}
+details.acc>summary{list-style:none;cursor:pointer;padding:16px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:600;min-height:44px}
+details.acc>summary::-webkit-details-marker{display:none}
+details.acc>summary::after{content:"+";font-size:20px;color:#0F766E;font-weight:500}
+details.acc[open]>summary::after{content:"\2212"}
+details.acc .body{padding:0 18px 18px;font-size:14px;line-height:1.6}
+.stepcard{border:1px solid #E2E8F0;border-radius:14px;padding:20px;background:#fff;text-align:left;width:100%}
+.stepcard.on{border-color:#0F766E;box-shadow:0 0 0 3px #CCFBF1}
+.tag{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid #E2E8F0;vertical-align:top}
+th{font-size:12px;letter-spacing:.5px;text-transform:uppercase;color:#475569}
+</style>
+</head>
+<body>
+<div style="display:flex;flex-wrap:wrap;min-height:100vh">
+<aside style="flex:1 1 380px;max-width:440px;background:#EEF6F4;border-right:1px solid #D7E7E3;padding:26px 22px;display:flex;flex-direction:column;gap:18px">
+  <div style="display:flex;align-items:center;gap:10px"><span id="logo"></span><span class="wordmark" style="font-size:26px">Say<span style="color:#0F766E">Do</span></span></div>
+  <nav style="display:flex;gap:6px" aria-label="Pages">
+    <button class="tab on" id="nav-check" onclick="view('check')" style="flex:1;padding:0 8px;white-space:nowrap">Check a project</button>
+    <button class="tab" id="nav-how" onclick="view('how')" style="flex:1;padding:0 8px;white-space:nowrap">How it works</button>
+  </nav>
+  <p class="muted" style="margin:0;font-size:14px;line-height:1.5">A responsible AI check-up for student and volunteer teams. SayDo compares what your project <b style="color:#0F172A">says</b> with what your code <b style="color:#0F172A">does</b>, and shows every gap with a fix.</p>
+  <div id="side-form" style="display:flex;flex-direction:column;gap:18px">
+  <button class="btn ghost" onclick="loadDemo()">Load demo project</button>
+
+  <div class="eyebrow">1. Your project</div>
+  <label>Tool name<input id="f-tool"></label>
+  <label>Personal data it collects<input id="f-data"></label>
+  <label>Makes automated decisions about people?<select id="f-dec"><option>No</option><option>Yes</option></select></label>
+  <label>Is there a human review step?<select id="f-rev"><option>Yes</option><option>No</option></select></label>
+  <details><summary style="font-size:13px;color:#0F766E;cursor:pointer">More questions (purpose, who it affects, retention, vendor)</summary>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-top:10px">
+      <label>Purpose<input id="f-purpose"></label><label>Who it affects<input id="f-affected"></label>
+      <label>How long is data kept?<input id="f-ret"></label><label>AI model or vendor<input id="f-vendor"></label>
+    </div></details>
+
+  <div class="eyebrow">2. What you promise</div>
+  <label>Privacy notice or project description<textarea id="f-notice" rows="5" style="resize:vertical"></textarea></label>
+
+  <div class="eyebrow">3. Your code</div>
+  <label style="border:1.5px dashed #CBD5E1;border-radius:10px;padding:14px;text-align:center;color:#475569;cursor:pointer">Click to choose .py files
+    <input type="file" accept=".py" multiple style="display:none" onchange="pickFiles(this)"><span id="f-files" class="mono" style="color:#0F172A"></span></label>
+
+  <button class="btn" id="run" onclick="run()">Run checks</button>
+  <div id="run-msg" class="muted" style="font-size:13px;min-height:18px"></div>
+  <p class="muted" style="margin:0;font-size:12px;line-height:1.5">Your text and code are sent to an outside AI service (Claude, via OpenRouter). Do not upload real personal data or secrets.</p>
+  </div>
+</aside>
+
+<main style="flex:999 1 560px;min-width:0;background:#FFFFFF;padding:32px 40px;display:flex;flex-direction:column;gap:22px">
+<div id="view-check" style="display:flex;flex-direction:column;gap:22px">
+  <div id="empty" class="card" style="padding:48px;text-align:center">
+    <div class="wordmark" style="font-size:24px">Your report will appear here</div>
+    <p class="muted" style="margin:10px auto 0;max-width:460px;line-height:1.5">Fill in the form on the left, or click <b>Load demo project</b>, then <b>Run checks</b>.</p>
+  </div>
+  <div id="report" class="hidden" style="display:flex;flex-direction:column;gap:22px">
+    <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px">
+      <div><div class="muted" style="font-size:13px">Report</div><h1 id="r-title" class="wordmark" style="margin:4px 0 0;font-size:32px"></h1></div>
+      <div class="noprint" style="display:flex;gap:8px"><button class="btn dark" onclick="downloadPdf()">Download PDF</button><button class="btn ghost" onclick="downloadMarkdown(DEMO_META)">Markdown</button></div>
+    </div>
+    <div id="tiles" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px"></div>
+    <div class="noprint" style="display:flex;gap:4px;border-bottom:1px solid #E2E8F0;flex-wrap:wrap" role="tablist">
+      <button class="tab on" data-tab="gaps" onclick="tab('gaps')">Say vs Do gaps (5)</button>
+      <button class="tab" data-tab="findings" onclick="tab('findings')">Code findings (8)</button>
+      <button class="tab" data-tab="claims" onclick="tab('claims')">Claims found (7)</button>
+    </div>
+    <div id="pane"></div>
+  </div>
+</div>
+<div id="view-how" class="hidden" style="margin:-32px -40px">
+
+<section class="wrap" style="padding-top:44px;padding-bottom:36px">
+  <div class="eyebrow">How it works</div>
+  <h1 class="wordmark" style="margin:8px 0 12px;font-size:44px;line-height:1.08;letter-spacing:-1px">SayDo compares what you <span style="color:#0F766E">say</span> with what your code <span style="color:#0F766E">does</span>.</h1>
+  <p class="lead">Student and volunteer teams often write a privacy notice with good intentions, then build the tool fast. The notice says one thing, the code does another, and nobody checks. SayDo does that check in about a minute and shows each gap with the line of code and a fix.</p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap"><span class="tag" style="background:#F0FDFA;color:#0F766E">For student and volunteer teams</span><span class="tag" style="background:#F0FDFA;color:#0F766E">Python projects</span><span class="tag" style="background:#F0FDFA;color:#0F766E">About 1 minute</span></div>
+</section>
+
+<section style="background:#F8FAFC;padding:44px 0">
+  <div class="wrap">
+    <h2 class="sec">Three checks, one report</h2>
+    <p class="lead">Click each step to see what happens inside.</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px" id="steps"></div>
+    <div class="card" style="padding:22px;margin-top:14px" id="stepdetail"></div>
+  </div>
+</section>
+
+<section class="wrap" style="padding-top:44px;padding-bottom:20px">
+  <h2 class="sec">The 6 code rules</h2>
+  <p class="lead">These rules are plain Python, with no AI, so the same code always gives the same result. Click a rule to see an example the rule would catch.</p>
+  <div id="rules" style="display:flex;flex-direction:column;gap:10px"></div>
+</section>
+
+<section class="wrap" style="padding-top:28px;padding-bottom:20px">
+  <h2 class="sec">How the colours are decided</h2>
+  <p class="lead">Each of the 5 areas gets a colour. You always see the reason next to it.</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
+    <div style="background:#FEF2F2;border:1px solid #FECACA;border-radius:12px;padding:16px"><div style="font-weight:700;color:#B91C1C">Red</div><div style="font-size:14px;line-height:1.5;margin-top:6px">At least one Say vs Do gap in this area: a promise the code breaks.</div></div>
+    <div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:12px;padding:16px"><div style="font-weight:700;color:#B45309">Amber</div><div style="font-size:14px;line-height:1.5;margin-top:6px">A code issue in this area, or the policy check found a weakness, but no broken promise.</div></div>
+    <div style="background:#F0FDF4;border:1px solid #BBF7D0;border-radius:12px;padding:16px"><div style="font-weight:700;color:#15803D">Green</div><div style="font-size:14px;line-height:1.5;margin-top:6px">The policy check found no problem and the code shows no issue in this area.</div></div>
+    <div style="background:#F3F4F6;border:1px solid #D1D5DB;border-radius:12px;padding:16px"><div style="font-weight:700;color:#374151">Grey</div><div style="font-size:14px;line-height:1.5;margin-top:6px">Not assessed, for example when the AI answer could not be read. SayDo never guesses a colour.</div></div>
+  </div>
+  <details class="acc" style="margin-top:14px"><summary>Which rules count for which area?</summary><div class="body">
+    <table><thead><tr><th>Area</th><th>Code rules that count</th></tr></thead><tbody>
+      <tr><td>Privacy</td><td>R1 personal data, R2 no deletion, R3 data in logs, R6 outside services</td></tr>
+      <tr><td>Security</td><td>R3 data in logs, R4 secrets in code</td></tr>
+      <tr><td>Accountability</td><td>R5 automatic decisions with no human review</td></tr>
+      <tr><td>Transparency</td><td>R6 data sent to outside services</td></tr>
+      <tr><td>Fairness</td><td>None. Code checks cannot measure fairness, so this colour comes from the policy check only.</td></tr>
+    </tbody></table></div></details>
+</section>
+
+<section class="wrap" style="padding-top:28px;padding-bottom:20px">
+  <h2 class="sec">Why you can trust the results</h2>
+  <p class="lead">AI is useful for reading text, but it can make mistakes. SayDo is built so that every result points to real evidence.</p>
+  <div style="display:flex;flex-direction:column;gap:10px">
+    <details class="acc"><summary>Rules find the evidence, AI only explains</summary><div class="body">The 6 code rules find the file and line. The AI reads your notice, quotes each promise, compares, and explains in plain words. It never decides on its own that a line of code exists.</div></details>
+    <details class="acc"><summary>Made-up evidence is thrown away</summary><div class="body">After the AI answers, SayDo checks every gap against the real list of code findings. If the AI names a rule or line number that the code check did not find, that gap is removed before you see it.</div></details>
+    <details class="acc"><summary>Framework references come from a fixed table</summary><div class="body">Each finding links to the NIST AI Risk Management Framework, Canada's Privacy Act and the Directive on Automated Decision-Making. These references are set in the code for each rule, not written by the AI, so they cannot be invented.</div></details>
+    <details class="acc"><summary>You stay in control</summary><div class="body">Mark each item Open, Fixed or Not applicable. Your choices appear in the downloaded report, so there is a record of what a person decided.</div></details>
+    <details class="acc"><summary>What happens to your data</summary><div class="body">Your form answers, notice and code are sent to an outside AI service (Claude, through OpenRouter) to run the checks. SayDo itself stores nothing: there is no database and no login, and everything is gone when you close the tab. Please do not upload real personal data or secrets.</div></details>
+  </div>
+</section>
+
+<section class="wrap" id="limits" style="padding-top:28px;padding-bottom:20px">
+  <h2 class="sec">Limitations</h2>
+  <p class="lead">SayDo is a prototype. Knowing its limits helps you use it well.</p>
+  <ul style="margin:0;padding-left:20px;font-size:15px;line-height:1.8">
+    <li>Checks Python files only.</li>
+    <li>Uses 6 simple rules, so it can miss problems that do not match them.</li>
+    <li>The human review rule looks for keywords. A comment like "a caseworker must confirm" can switch it off even if no real review step exists.</li>
+    <li>Fairness and bias cannot be measured from code. That needs testing with real outcomes.</li>
+    <li>The AI can misread a notice. Always check the results before acting on them.</li>
+  </ul>
+</section>
+
+<section class="wrap" style="padding-top:28px;padding-bottom:56px">
+  <div class="card" style="padding:22px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;background:#0F172A;border-color:#0F172A;color:#fff">
+    <div style="flex:1 1 420px"><div class="wordmark" style="font-size:20px">Built with IBM Bob</div><div style="font-size:14px;line-height:1.55;color:#CBD5E1;margin-top:6px">SayDo was planned in Bob's Plan mode and built step by step in Agent mode, with 71 automated tests that Bob wrote, ran and used to fix bugs.</div></div>
+    <button class="btn" style="background:#5EEAD4;color:#0F172A" onclick="view('check')">Check a project</button>
+  </div>
+</section>
+
+</div>
+</main>
+</div>
+<script>// Shared demo data and helpers for the SayDo prototypes (taken from the real demo report).
+const DEMO_META = {
+  tool: "FoodBank Eligibility Chatbot", team: "Team Nourish",
+  purpose: "Automates eligibility screening for the university food bank and books a collection slot.",
+  affected: "Current university students, especially those in financial hardship.",
+  data: "Full name, student ID, university email, self-reported annual income.",
+  decisions: "Yes", review: "No",
+  retention: "Stored indefinitely in a local CSV file.",
+  vendor: "OpenAI GPT-4 via the openai Python SDK",
+  notice: "We collect only the minimum data needed to verify eligibility. All personal information is encrypted at rest and in transit. No personal data is logged or printed to the console. No automated decision is final without a human caseworker sign-off. Data is deleted after 90 days in accordance with our retention policy. We do not share student data with any third-party service.",
+  file: "foodbank_chatbot.py"
+};
+const AREAS = [
+  {key:"privacy", label:"Privacy", color:"red", why:"4 gaps: encryption, logging, 90-day deletion, third-party sharing"},
+  {key:"fairness", label:"Fairness", color:"amber", why:"From the policy check only. Code checks cannot measure fairness."},
+  {key:"transparency", label:"Transparency", color:"red", why:"1 gap: third-party data sharing"},
+  {key:"accountability", label:"Accountability", color:"red", why:"1 gap: missing human sign-off"},
+  {key:"security", label:"Security", color:"red", why:"1 gap: personal data in logs"}
+];
+const GAPS = [
+  {topic:"Encryption at rest", areas:"Privacy", claim:"All personal information is encrypted at rest and in transit.", line:29, rule:"R2", code:'with open(DATA_FILE, "a", newline="") as fh:', why:"Student records are appended to a plain CSV file with no encryption step, so data is stored in readable form.", fix:"Store records in an encrypted database or encrypt the file, and restrict file access.", ref:"NIST AI RMF: MANAGE (data retention) · Privacy Act: retention and disposal"},
+  {topic:"Personal data in logs", areas:"Privacy · Security", claim:"No personal data is logged or printed to the console.", line:67, rule:"R3", code:"print(f\"[LOG] Processing application: name={record['name']}, \"", why:"The code prints the applicant's name and other details to the console.", fix:"Log only an anonymous application ID and redact personal fields.", ref:"NIST AI RMF: MANAGE (protect personal data) · Privacy Act: safeguards"},
+  {topic:"Missing human sign-off", areas:"Accountability", claim:"No automated decision is final without a human caseworker sign-off.", line:42, rule:"R5", code:'record["eligible"] = "rejected"', why:"Students are rejected automatically, with no caseworker review, so the decision is final.", fix:"Save outcomes as \"pending review\" until a caseworker approves or overrides them, and add an appeal route.", ref:"NIST AI RMF: GOVERN (human oversight) · Directive on Automated Decision-Making: human intervention"},
+  {topic:"90-day deletion", areas:"Privacy", claim:"Data is deleted after 90 days in accordance with our retention policy.", line:29, rule:"R2", code:'with open(DATA_FILE, "a", newline="") as fh:', why:"Records are only ever appended, nothing deletes them, and the form says data is kept indefinitely.", fix:"Timestamp each record and purge records older than 90 days, or correct the policy.", ref:"NIST AI RMF: MANAGE (data retention) · Privacy Act: retention and disposal"},
+  {topic:"Third-party data sharing", areas:"Privacy · Transparency", claim:"We do not share student data with any third-party service.", line:56, rule:"R6", code:"response = openai.ChatCompletion.create(", why:"The code sends student data to the OpenAI API, an outside service.", fix:"Remove identifiers before the call, or disclose OpenAI as a processor with a data processing agreement.", ref:"NIST AI RMF: MAP (third-party risks) · Privacy Act: disclosure to third parties"}
+];
+const FINDINGS = [
+  {rule:"R1", name:"Personal data collected", line:19, code:"Fields found: name, email, income, student_id", plain:true},
+  {rule:"R2", name:"Data stored with no deletion", line:29, code:'with open(DATA_FILE, "a", newline="") as fh:'},
+  {rule:"R3", name:"Personal data in logs", line:67, code:"print(f\"[LOG] Processing application: name={record['name']}, \""},
+  {rule:"R4", name:"Secret in code", line:10, code:'OPENAI_API_KEY = "DEMO-FAKE-KEY-123"'},
+  {rule:"R5", name:"Automatic decision, no review", line:42, code:'record["eligible"] = "rejected"'},
+  {rule:"R5", name:"Automatic decision, no review", line:44, code:'record["eligible"] = "approved"'},
+  {rule:"R6", name:"Data sent to outside service", line:11, code:"openai.api_key = OPENAI_API_KEY"},
+  {rule:"R6", name:"Data sent to outside service", line:56, code:"response = openai.ChatCompletion.create("}
+];
+const CLAIMS = GAPS.map(g => g.claim).concat(["We collect only the minimum data needed to verify eligibility.", "Income thresholds are reviewed monthly by our welfare team."]);
+
+const STATUS = {};               // "gap-0" -> "Open" | "Fixed" | "Not applicable"
+const st = id => STATUS[id] || "Open";
+
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+const COLORS = {red:{bg:"#FEF2F2",bd:"#FECACA",fg:"#B91C1C"}, amber:{bg:"#FFFBEB",bd:"#FDE68A",fg:"#B45309"}, green:{bg:"#F0FDF4",bd:"#BBF7D0",fg:"#15803D"}};
+
+function statusPills(id, onChange){
+  return '<span class="pills" role="group" aria-label="Status">' + ["Open","Fixed","Not applicable"].map(s =>
+    `<button type="button" class="pill${st(id)===s?" on":""}" onclick="setStatus('${id}','${s}')">${s}</button>`).join("") + "</span>";
+}
+function setStatus(id, s){ STATUS[id] = s; if (window.onStatusChange) window.onStatusChange(); }
+
+function toast(msg){
+  let t = document.getElementById("toast");
+  if (!t){ t = document.createElement("div"); t.id = "toast"; document.body.appendChild(t); }
+  t.textContent = msg; t.className = "show"; clearTimeout(t._h); t._h = setTimeout(() => t.className = "", 2600);
+}
+
+function buildMarkdown(meta){
+  const d = new Date().toISOString().slice(0,10);
+  let md = `# SayDo Report: ${meta.tool}\n\n_Date: ${d}_\n\n## Summary\n\n- Areas: 4 red, 1 amber\n- Say vs Do gaps: ${GAPS.length}\n- Code findings: ${FINDINGS.length}\n\n## Traffic light scores\n\n| Area | Colour | Why |\n| --- | --- | --- |\n`;
+  AREAS.forEach(a => md += `| ${a.label} | ${a.color} | ${a.why} |\n`);
+  md += "\n## Say vs Do gaps\n";
+  GAPS.forEach((g,i) => md += `\n### Gap ${i+1}: ${g.topic}\n\n**Claim:** ${g.claim}\n\n**Location:** ${DEMO_META.file} line ${g.line} (${g.rule})\n\n\`\`\`python\n${g.code}\n\`\`\`\n\n**Why:** ${g.why}\n\n**Fix:** ${g.fix}\n\n**Framework reference:** ${g.ref}\n\n**Status:** ${st("gap-"+i)}\n`);
+  md += "\n## Code findings\n";
+  FINDINGS.forEach((f,i) => md += `\n### Finding ${i+1}: ${f.rule} ${f.name}\n\nLine ${f.line}: \`${f.code}\`\n\n**Status:** ${st("finding-"+i)}\n`);
+  md += `\n---\n\nGenerated by SayDo on ${d}. AI-assisted review: check the results before acting on them.\n`;
+  return md;
+}
+function downloadMarkdown(meta){
+  const blob = new Blob([buildMarkdown(meta)], {type:"text/markdown"});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+  a.download = "saydo-report-foodbank-eligibility-chatbot.md"; a.click();
+  toast("Markdown report downloaded (with your Open / Fixed choices).");
+}
+function downloadPdf(){
+  toast("Prototype: opening print. Choose \"Save as PDF\". The real app will make a styled PDF.");
+  setTimeout(() => window.print(), 600);
+}
+function runWithProgress(btn, labelEl, done){
+  const steps = ["Running code checks...", "Running policy check (AI)...", "Running gap check (AI)...", "Building report..."];
+  btn.disabled = true; let i = 0;
+  const tick = () => { labelEl.textContent = steps[i]; i++; if (i < steps.length) setTimeout(tick, 650); else setTimeout(() => { btn.disabled = false; done(); }, 650); };
+  tick();
+}
+
+const LOGO = (stroke, check, dot) => `<svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="5" width="28" height="22" rx="7" fill="none" stroke="${stroke}" stroke-width="2.5"/><path d="M10 27 L8 34 L16 27" fill="none" stroke="${stroke}" stroke-width="2.5" stroke-linejoin="round"/><path d="M11 16 L15 20 L23 12" fill="none" stroke="${check}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="33" cy="9" r="4" fill="${dot}"/></svg>`;
+</script>
+<script>
+document.getElementById("logo").innerHTML = LOGO("#0F766E","#0F172A","#B45309");
+let current = "gaps", openGap = 0, files = [];
+const $ = id => document.getElementById(id);
+function loadDemo(){
+  $("f-tool").value=DEMO_META.tool; $("f-data").value=DEMO_META.data; $("f-dec").value="Yes"; $("f-rev").value="No";
+  $("f-purpose").value=DEMO_META.purpose; $("f-affected").value=DEMO_META.affected; $("f-ret").value=DEMO_META.retention; $("f-vendor").value=DEMO_META.vendor;
+  $("f-notice").value=DEMO_META.notice; files=[DEMO_META.file]; $("f-files").innerHTML="<br>"+DEMO_META.file; toast("Demo project loaded.");
+}
+function pickFiles(inp){ files=[...inp.files].map(f=>f.name); $("f-files").innerHTML = files.length ? "<br>"+files.map(esc).join("<br>") : ""; }
+function run(){
+  if (!files.length){ $("run-msg").textContent = "Please add at least one .py file first (or load the demo)."; return; }
+  runWithProgress($("run"), $("run-msg"), () => { $("run-msg").textContent = "Done. Report ready."; showReport(); });
+}
+function showReport(){
+  $("empty").classList.add("hidden"); $("report").classList.remove("hidden");
+  $("r-title").textContent = $("f-tool").value || "Your project";
+  $("tiles").innerHTML = AREAS.map(a => { const c=COLORS[a.color]; return `<div style="background:${c.bg};border:1px solid ${c.bd};border-radius:12px;padding:14px"><div style="font-size:12px;font-weight:600;color:${c.fg}">${a.color.toUpperCase()}</div><div style="font-weight:600;margin:4px 0">${a.label}</div><div class="muted" style="font-size:12px;line-height:1.4">${a.why}</div></div>`; }).join("");
+  render();
+}
+function tab(t){ current=t; document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("on", b.dataset.tab===t)); render(); }
+function toggleGap(i){ openGap = openGap===i ? -1 : i; render(); }
+window.onStatusChange = render;
+function render(){
+  const p = $("pane");
+  if (current==="gaps") p.innerHTML = GAPS.map((g,i) => {
+    const o = openGap===i, s = st("gap-"+i);
+    return `<div class="card ${o?"open":""}" style="padding:18px 20px;margin-bottom:12px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+        <button onclick="toggleGap(${i})" aria-expanded="${o}" style="border:0;background:none;padding:6px 0;font-size:16px;font-weight:600;text-align:left;min-height:44px"><span class="chev">›</span> Gap ${i+1}: ${g.topic} <span class="muted" style="font-weight:400;font-size:13px">· ${g.areas}</span></button>
+        ${o ? statusPills("gap-"+i) : `<span class="muted" style="font-size:13px">${s}</span>`}
+      </div>
+      ${o ? `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:12px">
+        <div style="background:#F8FAFC;border-radius:10px;padding:14px"><div class="eyebrow" style="margin-bottom:6px">What it says</div><div style="font-size:15px;line-height:1.5">"${esc(g.claim)}"</div></div>
+        <div><div class="eyebrow" style="margin-bottom:6px">What the code does · line ${g.line}</div><div class="code">${esc(g.code)}</div></div></div>
+        <p style="margin:14px 0 6px;font-size:14px;line-height:1.55"><b>Why it matters:</b> ${esc(g.why)}</p>
+        <p style="margin:0 0 6px;font-size:14px;line-height:1.55"><b>Fix:</b> ${esc(g.fix)}</p>
+        <div class="muted" style="font-size:12px">${g.ref}</div>` : ""}
+    </div>`; }).join("");
+  if (current==="findings") p.innerHTML = FINDINGS.map((f,i) => `<div class="card" style="padding:16px 20px;margin-bottom:10px;display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center"><b>${f.rule} · ${f.name} <span class="muted" style="font-weight:400">· line ${f.line}</span></b>${statusPills("finding-"+i)}</div>
+      ${f.plain ? `<div style="font-size:14px">${esc(f.code)}</div>` : `<div class="code">${esc(f.code)}</div>`}</div>`).join("");
+  if (current==="claims") p.innerHTML = `<div class="card" style="padding:8px 20px">` + CLAIMS.map((c,i) => `<div style="padding:12px 0;border-bottom:${i<CLAIMS.length-1?"1px solid #E2E8F0":"0"};font-size:14px;line-height:1.5">"${esc(c)}" ${i<5?'<span style="color:#B91C1C;font-size:12px;font-weight:600">· contradicted by code</span>':'<span class="muted" style="font-size:12px">· no code evidence against it</span>'}</div>`).join("") + `</div>`;
+}
+
+
+const STEPS = [
+  {n:"1 · SAY", t:"Policy check", s:"Uses AI", d:`<b>What goes in:</b> your form answers and your privacy notice or project description.<br><br><b>What happens:</b> Claude reads the text and lists each promise your team makes, with the exact quote it came from. For example: <i>"Data is deleted after 90 days."</i> It also gives a first rating for privacy, fairness, transparency, accountability and security.<br><br><b>Why the exact quote matters:</b> you can see where each promise came from, which makes it hard for the AI to invent one.`},
+  {n:"2 · DO", t:"Code check", s:"No AI", d:`<b>What goes in:</b> your Python files.<br><br><b>What happens:</b> 6 rules scan each line and report what the code really does, with the file and line number. For example: <span class="mono">record["eligible"] = "rejected"</span> on line 42 is an automatic decision with no human review.<br><br><b>Why no AI here:</b> rules give the same answer every time and can be tested. SayDo has automated tests that prove each rule works.`},
+  {n:"3 · GAP", t:"Gap check", s:"Uses AI, checked by code", d:`<b>What goes in:</b> the promises from step 1 and the findings from step 2.<br><br><b>What happens:</b> Claude compares them and lists every place where a promise is contradicted by the code, with an explanation and a fix. For example: the notice says <i>"a caseworker signs off every decision"</i>, but line 42 rejects students automatically.<br><br><b>The safety check:</b> any gap that does not point to a real code finding is removed.`}
+];
+let cur = 0;
+function drawSteps(){
+  document.getElementById("steps").innerHTML = STEPS.map((s,i)=>`<button class="stepcard ${i===cur?"on":""}" onclick="cur=${i};drawSteps()" aria-pressed="${i===cur}"><div style="font-size:13px;color:#0F766E;font-weight:600">${s.n}</div><div class="wordmark" style="font-size:20px;margin:6px 0 4px">${s.t}</div><div class="muted" style="font-size:13px">${s.s}</div></button>`).join("");
+  document.getElementById("stepdetail").innerHTML = `<div style="font-size:15px;line-height:1.65">${STEPS[cur].d}</div>` + (cur===2 ? `<div style="margin-top:16px;padding:14px;background:#F8FAFC;border-radius:10px;font-size:14px"><b>Then:</b> the report combines all three, sets a colour for each area, and lets you download it as a PDF or Markdown file.</div>` : "");
+}
+const RULES = [
+  {id:"R1", t:"Personal data collected", w:"Finds fields like name, email, address, income, student ID or date of birth.", ex:'email = input("Enter your university email: ")', why:"Collecting personal data is not wrong, but each field must be needed and protected."},
+  {id:"R2", t:"Data stored with no deletion", w:"Finds data written to a file or database when nothing in the code ever deletes it.", ex:'with open(DATA_FILE, "a", newline="") as fh:', why:"If nothing deletes the data, a promise like \"deleted after 90 days\" cannot be true."},
+  {id:"R3", t:"Personal data in logs", w:"Finds print or logging lines that include personal data.", ex:"print(f\"[LOG] Processing: name={record['name']}\")", why:"Logs are often kept and shared, so personal data in them leaks easily."},
+  {id:"R4", t:"Secrets in code", w:"Finds passwords and API keys written directly in the code.", ex:'OPENAI_API_KEY = "DEMO-FAKE-KEY-123"', why:"Anyone who sees the code, for example on GitHub, can use the key."},
+  {id:"R5", t:"Automatic decision, no human review", w:"Finds lines that approve, reject or deny people when no review step is nearby.", ex:'record["eligible"] = "rejected"', why:"People affected by an automatic decision should be able to have a person review it."},
+  {id:"R6", t:"Data sent to outside services", w:"Finds calls to web services and AI services such as OpenAI or Anthropic.", ex:"response = openai.ChatCompletion.create(", why:"Sending user data to a third party must be disclosed, and often needs an agreement."}
+];
+document.getElementById("rules").innerHTML = RULES.map(r=>`<details class="acc"><summary><span><span class="tag" style="background:#0F172A;color:#fff;margin-right:10px">${r.id}</span>${r.t}</span></summary><div class="body"><p style="margin:0 0 10px">${r.w}</p><div class="eyebrow" style="margin-bottom:6px">Example it catches</div><div class="code">${esc(r.ex)}</div><p style="margin:10px 0 0"><b>Why it matters:</b> ${r.why}</p></div></details>`).join("");
+drawSteps();
+
+function view(v){
+  document.getElementById("view-check").classList.toggle("hidden", v!=="check");
+  document.getElementById("view-how").classList.toggle("hidden", v!=="how");
+  document.getElementById("side-form").classList.toggle("hidden", v!=="check");
+  document.getElementById("nav-check").classList.toggle("on", v==="check");
+  document.getElementById("nav-how").classList.toggle("on", v==="how");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+</script>
+</body>
+</html>
